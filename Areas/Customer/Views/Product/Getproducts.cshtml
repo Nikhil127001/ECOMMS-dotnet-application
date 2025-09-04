@@ -1,0 +1,28 @@
+﻿@model List<Products>
+
+<div class="container mt-4">
+    @foreach (var product in Model)
+    {
+        <div class="card mb-4 shadow-sm p-3 rounded-3 border-0">
+            <div class="row g-0 align-items-center">
+                <div class="col-md-4 d-flex justify-content-center">
+                    <img src="@product.ImageUrl" class="img-fluid rounded" alt="@product.Name" style="max-height: 250px; object-fit: cover;">
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card-body">
+                        <h4 class="card-title fw-bold text-dark">@product.Name</h4>
+                        <p class="card-text text-muted mb-2">@product.Description</p>
+
+
+
+                        <h5 class="text-success mb-3">₹@product.Price</h5>
+                        <a asp-controller="Product" asp-action="ProductDetails" asp-route-id="@product.ProductId" style="background-color : #F6BE00; font-weight : bold " class="btn btn-sm btn px-4">
+                            Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

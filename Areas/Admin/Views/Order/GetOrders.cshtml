@@ -1,0 +1,8 @@
+﻿@using System.Text.Json
+@model List<ECOOMS.Models.Orders>
+
+<div id="orderListGrid" class="ag-theme-alpine" style="height: 500px;"></div>
+
+<script id="orderListData" type="application/json">
+    @Html.Raw(JsonSerializer.Serialize(Model ?? new List<ECOOMS.Models.Orders>()))
+</script>

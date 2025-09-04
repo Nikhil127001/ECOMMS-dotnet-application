@@ -1,0 +1,200 @@
+﻿@model Products
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container my-5">
+    <h2 class="fw-bold mb-4">Order Details</h2>
+    <hr />
+
+    <form id="orderForm">
+        <input type="hidden" name="ProductId" value="@Model.ProductId" />
+        <input type="hidden" id="TotalPrice" name="TotalPrice" />
+        <input type="hidden" id="Discount" name="Discount" />
+        <input type="hidden" id="Tax" name="Tax" />
+        <input type="hidden" id="GrandTotal" name="GrandTotal" />
+        <input type="hidden" id="CountryId" name="CountryId" />
+        <input type="hidden" id="StateId" name="StateId" />
+        <input type="hidden" id="CityId" name="CityId" />
+        <input type="hidden" id="UserId" name="UserId" value="1" />
+
+        <div class="row">
+            <div class="col-md-4">
+                <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded shadow-sm" />
+            </div>
+            <div class="col-md-8">
+                <h3>@Model.Name</h3>
+                <p>@Model.Description</p>
+                <h4 class="text-success">Price: ₹ <span id="price">@Model.Price</span></h4>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Quantity</label>
+                    <input type="number" id="quantity" name="Quantity" value="1" min="1" class="form-control w-25" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Country</label>
+                        <select id="countrySelect" class="mb-3"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">States</label>
+                        <select id="stateSelect" class="mb-3"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Cities</label>
+                        <select id="citySelect" class="mb-3"></select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Shipping Address</label>
+                    <textarea id="ShippingAddress" name="ShippingAddress" class="form-control" maxlength="255" required></textarea>
+                    <small id="AddressError" class="alert-danger d-none">Maximum 255 characters allowed</small>
+                </div>
+
+                <div class="mb-3">
+                    <p>Total: ₹ <span id="total"></span></p>
+                    <p>Discount (10% if Qty > 5): ₹ <span id="discount"></span></p>
+                    <p>Tax (5%): ₹ <span id="tax"></span></p>
+                    <h4 class="text-primary">Grand Total: ₹ <span id="grandTotal"></span></h4>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">Place Order</button>
+            </div>
+        </div>
+    </form>
+    <div id="orderMessage" class="mt-3"></div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slim-select@2.8.1/dist/slimselect.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            let price = parseFloat($("#price").text());
+
+            function calculate() {
+                let qty = parseInt($("#quantity").val()) || 0;
+                let total = qty * price;
+                let discount = qty > 5 ? total * 0.1 : 0;
+                let tax = (total - discount) * 0.05;
+                let grandTotal = (total - discount) + tax;
+
+                $("#total").text(total.toFixed(2));
+                $("#discount").text(discount.toFixed(2));
+                $("#tax").text(tax.toFixed(2));
+                $("#grandTotal").text(grandTotal.toFixed(2));
+
+                $("#TotalPrice").val(total.toFixed(2));
+                $("#Discount").val(discount.toFixed(2));
+                $("#Tax").val(tax.toFixed(2));
+                $("#GrandTotal").val(grandTotal.toFixed(2));
+            }
+
+            $("#quantity").on("input", calculate);
+            calculate();
+
+            var countrySelect = new SlimSelect({ select: '#countrySelect', placeholder: '-- Select Countries --' });
+            var stateSelect = new SlimSelect({ select: '#stateSelect', placeholder: '-- Select States --' });
+            var citySelect = new SlimSelect({ select: '#citySelect', placeholder: '-- Select Cities --' });
+
+            $.ajax({
+                url: '@Url.Action("GetCountries", "Order", new { area = "Customer" })',
+                type: 'GET',
+                success: function (data) {
+                    countrySelect.setData(data.map(c => ({ text: c.countryName, value: c.countryId })));
+                    $("#CountryId").val($("#countrySelect").val());
+                    loadStates($("#countrySelect").val());
+                }
+            });
+
+            $('#countrySelect').change(function () {
+                let countryId = $(this).val();
+                $("#CountryId").val(countryId);
+                loadStates(countryId);
+            });
+
+            $('#stateSelect').change(function () {
+                let stateId = $(this).val();
+                $("#StateId").val(stateId);
+                loadCities($("#CountryId").val(), stateId);
+            });
+
+            $('#citySelect').change(function () {
+                let cityId = $(this).val();
+                $("#CityId").val(cityId);
+            });
+
+            function loadStates(countryId) {
+                if (!countryId) return;
+                $.ajax({
+                    url: '@Url.Action("GetStates", "Order", new { area = "Customer" })',
+                    type: 'GET',
+                    data: { CountryId: countryId },
+                    success: function (data) {
+                        stateSelect.setData(data.map(s => ({ text: s.stateName, value: s.stateId })));
+                        $("#StateId").val($("#stateSelect").val());
+                        loadCities(countryId, $("#stateSelect").val());
+                    }
+                });
+            }
+
+            function loadCities(countryId, stateId) {
+                if (!countryId || !stateId) return;
+                $.ajax({
+                    url: '@Url.Action("GetCities", "Order", new { area = "Customer" })',
+                    type: 'GET',
+                    data: { CountryId: countryId, StateId: stateId },
+                    success: function (data) {
+                        citySelect.setData(data.map(c => ({ text: c.cityName, value: c.cityId })));
+                        $("#CityId").val($("#citySelect").val());
+                    }
+                });
+            }
+
+            $("#ShippingAddress").on("input", function () {
+                if ($(this).val().length > 254) {
+                    $("#AddressError").removeClass("d-none");
+                } else {
+                    $("#AddressError").addClass("d-none");
+                }
+            });
+
+                  $("#orderForm").submit(function (e) {
+            e.preventDefault();
+
+
+                   $("#orderForm").submit(function (e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: '@Url.Action("PlaceOrder", "Order", new { area = "Customer" })',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (response) {
+                    if (response.success) {
+                        $("#orderMessage").html('<div class="alert alert-success">Order placed successfully!</div>');
+                        $("#orderForm")[0].reset();
+                        window.location.href = "/Customer/Order/OrderConfirmation?orderId=" + response.orderId;
+                    } else {
+                        $("#orderMessage").html('<div class="alert alert-danger">Failed: ' + response.error + '</div>');
+                    }
+                },
+                error: function (xhr) {
+                    if (xhr.status === 401) {
+                        alert("Session expired or login required.");
+                        window.location.href = "/Home/Login";
+                    } else {
+                        $("#orderMessage").html('<div class="alert alert-danger">Failed to place order. Try again.</div>');
+                    }
+                }
+            });
+        });
+
+        });
+
+        });
+    </script>
+}

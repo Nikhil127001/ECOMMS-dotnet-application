@@ -1,0 +1,14 @@
+﻿@using System.Text.Json
+@model List<ECOOMS.Models.DTO.UserOrderDTO>
+
+    <style>
+    #myOrdersHistoryGrid{
+        scroll
+    }
+    </style>
+
+<div id="myOrdersHistoryGrid" class="ag-theme-alpine" style="height: 500px"></div>
+
+<span id="myOrdersHistoryData" type="application/json" hidden>
+    @Html.Raw(JsonSerializer.Serialize(Model ?? new List<ECOOMS.Models.DTO.UserOrderDTO>()))
+</span>

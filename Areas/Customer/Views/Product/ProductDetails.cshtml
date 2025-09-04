@@ -1,0 +1,53 @@
+﻿@model Products
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="container my-5">
+    <div class="row align-items-start g-5">
+
+        <!-- Product Image (Left) -->
+        <div class="col-md-5">
+            <img src="@Model.ImageUrl" alt="@Model.Name"
+                 class="img-fluid rounded-4 shadow-sm w-100"
+                 style="transition: transform 0.4s ease; cursor: zoom-in;"
+                 onmouseover="this.style.transform='scale(1.05)'"
+                 onmouseout="this.style.transform='scale(1)'" />
+        </div>
+
+        <!-- Product Details (Right) -->
+        <div class="col-md-7">
+            <h1 class="fw-bold text-dark mb-3">@Model.Name</h1>
+            <p class="text-muted fs-5">@Model.Description</p>
+
+            <h2 class="text-success fw-bold mb-4">₹ @Model.Price</h2>
+
+            <div class="mb-4">
+                <p><strong>Product ID:</strong> <span class="text-dark">@Model.ProductId</span></p>
+                <p><strong>Category:</strong> <span class="badge bg-info text-dark px-3 py-1">Electronics</span></p>
+                <p><strong>Stock Status:</strong> <span class="badge bg-success px-3 py-1">Available</span></p>
+            </div>
+
+            <div  class="d-flex flex-wrap gap-3">
+                <a asp-controller="Product" asp-action="OrderDetails" asp-route-id = "@Model.ProductId" style="background-color : #F6BE00; font-weight: bold "
+                   class="btn btn-lg shadow-sm px-4 py-2 rounded-pill">
+
+                    <i class="bi bi-cart-fill me-2"></i> Buy Now
+                </a>
+               
+            </div>
+
+            <div class="mt-5 p-4 border rounded-4 shadow-sm bg-light">
+                <h5 class="fw-bold text-secondary mb-2">✨ More Details</h5>
+                <p class="text-muted mb-0">
+                    This product is crafted with premium materials and comes with a
+                    <span class="fw-semibold text-dark">1-year standard warranty</span>.
+                    Delivery available <span class="text-dark">across India</span> within
+                    <span class="fw-semibold">3–5 business days</span>.
+                </p>
+            </div>
+
+            <a asp-controller="Order" asp-action="getUserOrders" asp-route-id="1" class="btn btn-primary"> Get user Orders</a>
+        </div>
+    </div>
+</div>
